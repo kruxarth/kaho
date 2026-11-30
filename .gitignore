@@ -1,0 +1,7 @@
+raw/
+node_modules/
+.taste-skill/
+.vercel
+*.log
+.DS_Store
+.env*

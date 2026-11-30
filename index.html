@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kaho: a free talking picture board in Hindi, Marathi and English</title>
+  <meta name="description" content="Kaho is a free, offline AAC app for children who cannot speak. Tap pictures to say whole sentences in Hindi, Marathi or English, or snap a photo and talk about what is in it.">
+  <meta name="theme-color" content="#F6F1E9">
+  <meta property="og:title" content="Kaho: a voice for every child, in their own language">
+  <meta property="og:description" content="Free, offline picture-to-speech for non-speaking children. Grammatically correct Hindi and Marathi, a natural child voice, switch scanning, and photo-to-board on your device.">
+  <meta property="og:image" content="assets/share.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="preload" href="assets/fonts/Baloo2-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Mukta-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/fonts.css">
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+  <a class="skip" href="#board">Skip to the picture board</a>
+
+  <header class="top">
+    <a class="brand" href="about/" aria-label="About Kaho">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5c10.5 0 19 7.6 19 17s-8.5 17-19 17c-2 0-3.9-.3-5.7-.8L9 43l2.4-8.1C7.4 31.8 5 27.1 5 22 5 12.6 13.5 5 24 5Z" fill="var(--accent)"/><circle cx="16.5" cy="22" r="3" fill="#fff"/><circle cx="24" cy="22" r="3" fill="#fff"/><circle cx="31.5" cy="22" r="3" fill="#fff"/></svg>
+      <span class="brand-word">kaho</span>
+    </a>
+
+    <div class="bar" role="group" aria-label="Message">
+      <div class="bar-strip" id="strip" aria-live="polite"><span class="bar-hint" id="barHint">Tap a picture to talk</span></div>
+      <div class="bar-actions">
+        <button class="icon-btn" id="btnBack" type="button" aria-label="Delete last" data-scan="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7 6-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m12 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button class="icon-btn" id="btnClear" type="button" aria-label="Clear message" data-scan="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2m-7 0 1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="speak-btn" id="btnSpeak" type="button" data-scan="bar"><span class="speak-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="speak-label">Speak</span></button>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div class="langs" role="radiogroup" aria-label="Language">
+        <button type="button" role="radio" data-lang="en" aria-checked="true" aria-label="English">EN</button>
+        <button type="button" role="radio" data-lang="hi" aria-checked="false" aria-label="Hindi" lang="hi">हिंदी</button>
+        <button type="button" role="radio" data-lang="mr" aria-checked="false" aria-label="Marathi" lang="mr">मराठी</button>
+      </div>
+      <button class="icon-btn" id="btnSettings" type="button" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h4m4 0h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+  </header>
+
+  <nav class="starters" id="starters" aria-label="Sentence starters"></nav>
+
+  <div class="body">
+    <nav class="pages" id="pages" aria-label="Board pages"></nav>
+    <main class="board" id="board" tabindex="-1">
+      <div class="grid" id="grid" role="group"></div>
+      <section class="scene" id="scene" hidden aria-label="Snap: talk about a photo">
+        <div class="scene-stage-wrap">
+          <div class="scene-stage" id="sceneStage">
+            <img id="sceneImg" alt="" decoding="async">
+            <div class="hotspots" id="hotspots"></div>
+            <div class="scan-sweep" aria-hidden="true"></div>
+          </div>
+          <p class="scene-status" id="sceneStatus" role="status"></p>
+        </div>
+        <aside class="scene-side">
+          <div class="scene-picks" id="scenePicks" role="group" aria-label="Choose a photo"></div>
+          <h2 class="scene-h" id="sceneHeading">Things in this photo</h2>
+          <div class="grid scene-grid" id="sceneGrid" role="group" aria-labelledby="sceneHeading"></div>
+          <p class="scene-privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="privacyText">Photos are read on this device and never uploaded.</span></p>
+          <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
+          <input type="file" id="fileUpload" accept="image/*" hidden>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <div class="scan-banner" id="scanBanner" hidden>
+    <span>Switch scanning is on: press <kbd>Space</kbd>, <kbd>Enter</kbd> or tap anywhere to choose.</span>
+    <button type="button" id="btnScanOff">Turn off</button>
+  </div>
+
+  <dialog class="sheet" id="settings" aria-labelledby="settingsTitle">
+    <form method="dialog" class="sheet-in">
+      <header class="sheet-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button class="icon-btn" value="close" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </header>
+      <fieldset>
+        <legend>Voice</legend>
+        <label class="opt"><input type="radio" name="voice" value="kaho"> <span><b>Kaho child voice</b><small>Recorded clips, works without internet</small></span></label>
+        <label class="opt"><input type="radio" name="voice" value="device"> <span><b>This device’s voice</b><small>Uses your phone or computer’s text-to-speech</small></span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Switch scanning</legend>
+        <label class="opt row"><span><b>Scan the board for me</b><small>For children who use one switch, a key or a single tap</small></span><input type="checkbox" name="scan" class="toggle"></label>
+        <label class="opt row"><span><b>Scan speed</b><small id="scanSpeedOut">1.6 seconds per step</small></span><input type="range" name="scanSpeed" min="0.8" max="3" step="0.2"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Board</legend>
+        <label class="opt row"><span><b>Speak when a picture is tapped</b><small>Turn off to build a message first</small></span><input type="checkbox" name="speakOnTap" class="toggle"></label>
+        <label class="opt row"><span><b>Show English under Hindi and Marathi</b><small>Helps bilingual families and teachers</small></span><input type="checkbox" name="showEnglish" class="toggle"></label>
+        <label class="opt row"><span><b>Large pictures</b><small>Fewer, bigger targets on each page</small></span><input type="checkbox" name="big" class="toggle"></label>
+      </fieldset>
+      <p class="sheet-foot">Pictograms by Sergio Palao for <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a> (Government of Aragón, CC BY-NC-SA). Voice made with the open OmniVoice model. Object detection runs on-device with TensorFlow.js. <a href="about/">About Kaho</a></p>
+    </form>
+  </dialog>
+
+  <dialog class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+    <form method="dialog" class="welcome-in">
+      <p class="welcome-kicker">Free · Offline · Hindi, Marathi, English</p>
+      <h1 id="welcomeTitle">A voice for children who can’t speak, in the language they hear at home.</h1>
+      <ol class="welcome-steps">
+        <li><b>Tap a starter, then a picture.</b> “I want” + water becomes <span lang="mr">मला पाणी हवं</span>, with the grammar right.</li>
+        <li><b>Switch language at the top.</b> Every picture stays in the same place, so hands learn the board.</li>
+        <li><b>Snap a photo.</b> Kaho finds the cup, the dog, the ball, and makes them talk. Nothing leaves the phone.</li>
+      </ol>
+      <div class="welcome-actions">
+        <button class="speak-btn" value="start" autofocus>Start talking</button>
+        <a class="link-btn" href="about/">How Kaho works</a>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/assets/clips/index.json", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/assets/(models|vendor|fonts|picto)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/assets/clips/(en|hi|mr)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+  ]
+}

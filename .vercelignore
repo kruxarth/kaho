@@ -1,0 +1,9 @@
+raw
+tools
+docs
+.taste-skill
+*.md
+.env*
+.vercel
+.gitignore
+.vercelignore

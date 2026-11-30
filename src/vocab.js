@@ -1,0 +1,226 @@
+// Kaho vocabulary.
+//
+// Every card carries its label in English (en), Hindi (hi) and Marathi (mr).
+// Cards that are "things" or "people" can fill a sentence frame (I want ___),
+// so they also carry grammatical gender where the language needs it:
+//   mg  – Marathi gender: m | f | n | pl (pl = respectful plural, e.g. बाबा)
+//   hg  – Hindi gender for possessives (मेरे/मेरी), only needed for body parts
+//   hpl – Hindi respectful plural (पापा कहाँ हैं?)
+//   art – English article used after "I want" (a | an | '')
+// Actions carry two Marathi forms: mrWant (खेळायचं) and mrLike (खेळायला).
+// Statement cards (feelings, quick needs) speak a whole sentence (say).
+//
+// Word classes follow the modified Fitzgerald Key used by AAC therapists,
+// so each class gets a consistent colour on the board.
+
+export const CLASSES = {
+  social:   { name: 'Social' },
+  people:   { name: 'People' },
+  action:   { name: 'Actions' },
+  thing:    { name: 'Things' },
+  feeling:  { name: 'Feelings' },
+  question: { name: 'Questions' },
+  negation: { name: 'No / stop' },
+  starter:  { name: 'Sentence starters' },
+};
+
+// ---------------------------------------------------------------------------
+// Sentence starters (frames). `accepts` lists the slot kinds a frame can take.
+// `alone` is what Kaho says if the starter is spoken without a slot.
+export const FRAMES = [
+  { id: 'want',     cls: 'starter', kw: 'want',      accepts: ['thing', 'person', 'action'], home: 'food',
+    en: 'I want',       hi: 'मुझे चाहिए',      mr: 'मला हवं',
+    alone: { en: 'I want', hi: 'मुझे चाहिए', mr: 'मला हवं' } },
+  { id: 'dontwant', cls: 'negation', kw: "don't want", accepts: ['thing', 'person', 'action'], home: 'food',
+    en: "I don't want", hi: 'मुझे नहीं चाहिए', mr: 'मला नको',
+    alone: { en: "I don't want", hi: 'मुझे नहीं चाहिए', mr: 'मला नको' } },
+  { id: 'like',     cls: 'starter', kw: 'like',      accepts: ['thing', 'person', 'action'], home: 'food',
+    en: 'I like',       hi: 'मुझे पसंद है',     mr: 'मला आवडतं',
+    alone: { en: 'I like it', hi: 'मुझे पसंद है', mr: 'मला आवडतं' } },
+  { id: 'where',    cls: 'question', kw: 'where',    accepts: ['thing', 'person'], home: 'people',
+    en: 'Where is?',    hi: 'कहाँ है?',        mr: 'कुठे आहे?',
+    alone: { en: 'Where is it?', hi: 'कहाँ है?', mr: 'कुठे आहे?' } },
+  { id: 'give',     cls: 'starter', kw: 'give',      accepts: ['thing'], home: 'food',
+    en: 'Give me',      hi: 'मुझे दो',          mr: 'मला दे',
+    alone: { en: 'Give me', hi: 'मुझे दो', mr: 'मला दे' } },
+  { id: 'hurts',    cls: 'feeling', kw: 'pain',      accepts: ['body'], home: 'body',
+    en: 'My … hurts',   hi: '… में दर्द',      mr: '… दुखतंय',
+    alone: { en: 'It hurts', hi: 'मुझे दर्द हो रहा है', mr: 'मला दुखत आहे' } },
+  { id: 'look',     cls: 'social',  kw: 'look',      accepts: ['thing'], home: 'things', sceneOnly: true,
+    en: 'Look!',        hi: 'देखो!',           mr: 'बघ!',
+    alone: { en: 'Look!', hi: 'देखो!', mr: 'बघ!' } },
+];
+
+// ---------------------------------------------------------------------------
+// Board pages (tabs). Order matters: positions never move between languages,
+// which keeps motor planning consistent for the child.
+export const PAGES = [
+  { id: 'talk',   icon: 'talk',   en: 'Talk',   hi: 'बात',     mr: 'बोल' },
+  { id: 'food',   icon: 'food',   en: 'Food',   hi: 'खाना',    mr: 'खाणं' },
+  { id: 'do',     icon: 'do',     en: 'Do',     hi: 'करना',    mr: 'करू' },
+  { id: 'people', icon: 'people', en: 'People', hi: 'लोग',     mr: 'माणसं' },
+  { id: 'feel',   icon: 'feel',   en: 'Feel',   hi: 'महसूस',   mr: 'वाटतं' },
+  { id: 'body',   icon: 'body',   en: 'Body',   hi: 'शरीर',    mr: 'शरीर' },
+  { id: 'things', icon: 'things', en: 'Things', hi: 'चीज़ें',   mr: 'वस्तू' },
+  { id: 'scene',  icon: 'scene',  en: 'Snap',   hi: 'फ़ोटो',    mr: 'फोटो' },
+];
+
+// ---------------------------------------------------------------------------
+// Cards. kind: statement | thing | person | action | body
+export const CARDS = [
+  // ---- Talk: quick social words and urgent needs ---------------------------
+  { id: 'yes',      page: 'talk', kind: 'statement', cls: 'social',   kw: 'yes',
+    en: 'Yes', hi: 'हाँ', mr: 'हो', say: { en: 'Yes', hi: 'हाँ', mr: 'हो' } },
+  { id: 'no',       page: 'talk', kind: 'statement', cls: 'negation', kw: 'no',
+    en: 'No', hi: 'नहीं', mr: 'नाही', say: { en: 'No', hi: 'नहीं', mr: 'नाही' } },
+  { id: 'more',     page: 'talk', kind: 'statement', cls: 'social',   kw: 'more',
+    en: 'More', hi: 'और', mr: 'अजून', say: { en: 'More, please', hi: 'और चाहिए', mr: 'अजून हवं' } },
+  { id: 'stop',     page: 'talk', kind: 'statement', cls: 'negation', kw: 'stop',
+    en: 'Stop', hi: 'रुको', mr: 'थांब', say: { en: 'Stop!', hi: 'रुको!', mr: 'थांब!' } },
+  { id: 'help',     page: 'talk', kind: 'statement', cls: 'social',   kw: 'help',
+    en: 'Help', hi: 'मदद', mr: 'मदत', say: { en: 'Help me, please', hi: 'मेरी मदद करो', mr: 'मला मदत कर' } },
+  { id: 'done',     page: 'talk', kind: 'statement', cls: 'social',   kw: 'finish',
+    en: 'All done', hi: 'हो गया', mr: 'झालं', say: { en: 'All done', hi: 'मेरा हो गया', mr: 'माझं झालं' } },
+  { id: 'toilet-need', page: 'talk', kind: 'statement', cls: 'social', kw: 'go to the toilet',
+    en: 'Toilet', hi: 'टॉयलेट', mr: 'टॉयलेट', say: { en: 'I need the toilet', hi: 'मुझे टॉयलेट जाना है', mr: 'मला टॉयलेटला जायचं आहे' } },
+  { id: 'hungry-t', ref: 'hungry', page: 'talk' },
+  { id: 'thirsty-t', ref: 'thirsty', page: 'talk' },
+  { id: 'hurt-t',   ref: 'hurt', page: 'talk' },
+  { id: 'wait',     page: 'talk', kind: 'statement', cls: 'social',   kw: 'wait',
+    en: 'Wait', hi: 'एक मिनट', mr: 'एक मिनिट', say: { en: 'Wait a minute', hi: 'एक मिनट रुको', mr: 'एक मिनिट थांब' } },
+  { id: 'again',    page: 'talk', kind: 'statement', cls: 'social',   kw: 'again',
+    en: 'Again', hi: 'फिर से', mr: 'पुन्हा', say: { en: 'Again!', hi: 'फिर से!', mr: 'पुन्हा!' } },
+  { id: 'myturn',   page: 'talk', kind: 'statement', cls: 'social',   kw: 'my turn',
+    en: 'My turn', hi: 'मेरी बारी', mr: 'माझी पाळी', say: { en: 'My turn', hi: 'मेरी बारी', mr: 'माझी पाळी' } },
+  { id: 'come',     page: 'talk', kind: 'statement', cls: 'action',   kw: 'come',
+    en: 'Come here', hi: 'यहाँ आओ', mr: 'इकडे ये', say: { en: 'Come here', hi: 'यहाँ आओ', mr: 'इकडे ये' } },
+  { id: 'go',       page: 'talk', kind: 'statement', cls: 'action',   kw: 'go',
+    en: "Let's go", hi: 'चलो', mr: 'चला', say: { en: "Let's go!", hi: 'चलो!', mr: 'चला!' } },
+  { id: 'look-s',   page: 'talk', kind: 'statement', cls: 'action',   kw: 'look',
+    en: 'Look', hi: 'देखो', mr: 'बघ', say: { en: 'Look!', hi: 'देखो!', mr: 'बघ!' } },
+  { id: 'dontknow', page: 'talk', kind: 'statement', cls: 'question', kw: "don't know",
+    en: "Don't know", hi: 'पता नहीं', mr: 'माहीत नाही', say: { en: "I don't know", hi: 'मुझे नहीं पता', mr: 'मला माहीत नाही' } },
+  { id: 'hello',    page: 'talk', kind: 'statement', cls: 'social',   kw: 'hello',
+    en: 'Hello', hi: 'नमस्ते', mr: 'नमस्कार', say: { en: 'Hello!', hi: 'नमस्ते!', mr: 'नमस्कार!' } },
+  { id: 'thanks',   page: 'talk', kind: 'statement', cls: 'social',   kw: 'thank you',
+    en: 'Thank you', hi: 'धन्यवाद', mr: 'धन्यवाद', say: { en: 'Thank you', hi: 'धन्यवाद', mr: 'धन्यवाद' } },
+  { id: 'bye',      page: 'talk', kind: 'statement', cls: 'social',   kw: 'goodbye',
+    en: 'Bye', hi: 'बाय', mr: 'बाय', say: { en: 'Bye bye!', hi: 'बाय-बाय!', mr: 'बाय-बाय!' } },
+
+  // ---- Food & drink -----------------------------------------------------------
+  { id: 'water',    page: 'food', kind: 'thing', cls: 'thing', kw: 'water',     en: 'water',     art: '',   hi: 'पानी',     mr: 'पाणी',     mg: 'n' },
+  { id: 'milk',     page: 'food', kind: 'thing', cls: 'thing', kw: 'milk',      en: 'milk',      art: '',   hi: 'दूध',      mr: 'दूध',      mg: 'n' },
+  { id: 'juice',    page: 'food', kind: 'thing', cls: 'thing', kw: 'juice',     en: 'juice',     art: '',   hi: 'जूस',      mr: 'ज्यूस',     mg: 'm' },
+  { id: 'meal',     page: 'food', kind: 'thing', cls: 'thing', kw: 'food',      en: 'food',      art: '',   hi: 'खाना',     mr: 'जेवण',     mg: 'n' },
+  { id: 'rice',     page: 'food', kind: 'thing', cls: 'thing', kw: 'rice',      en: 'rice',      art: '',   hi: 'चावल',     mr: 'भात',      mg: 'm' },
+  { id: 'roti',     page: 'food', kind: 'thing', cls: 'thing', kw: 'chapati',   en: 'roti',      art: 'a',  hi: 'रोटी',     mr: 'पोळी',     mg: 'f' },
+  { id: 'dal',      page: 'food', kind: 'thing', cls: 'thing', kw: 'lentils',   en: 'dal',       art: '',   hi: 'दाल',      mr: 'वरण',      mg: 'n' },
+  { id: 'banana',   page: 'food', kind: 'thing', cls: 'thing', kw: 'banana',    en: 'banana',    art: 'a',  hi: 'केला',     mr: 'केळं',     mg: 'n', coco: ['banana'] },
+  { id: 'apple',    page: 'food', kind: 'thing', cls: 'thing', kw: 'apple',     en: 'apple',     art: 'an', hi: 'सेब',      mr: 'सफरचंद',   mg: 'n', coco: ['apple'] },
+  { id: 'mango',    page: 'food', kind: 'thing', cls: 'thing', kw: 'mango',     en: 'mango',     art: 'a',  hi: 'आम',      mr: 'आंबा',     mg: 'm' },
+  { id: 'orange',   page: 'food', kind: 'thing', cls: 'thing', kw: 'orange',    en: 'orange',    art: 'an', hi: 'संतरा',    mr: 'संत्रं',     mg: 'n', coco: ['orange'] },
+  { id: 'biscuit',  page: 'food', kind: 'thing', cls: 'thing', kw: 'biscuit',   en: 'biscuit',   art: 'a',  hi: 'बिस्किट',  mr: 'बिस्किट',  mg: 'n' },
+  { id: 'chocolate',page: 'food', kind: 'thing', cls: 'thing', kw: 'chocolate', en: 'chocolate', art: '',   hi: 'चॉकलेट',  mr: 'चॉकलेट',  mg: 'n' },
+  { id: 'icecream', page: 'food', kind: 'thing', cls: 'thing', kw: 'ice cream', en: 'ice cream', art: '',   hi: 'आइसक्रीम', mr: 'आईस्क्रीम', mg: 'n' },
+  { id: 'laddoo',   page: 'food', kind: 'thing', cls: 'thing', kw: 'sweet',     en: 'laddoo',    art: 'a',  hi: 'लड्डू',     mr: 'लाडू',      mg: 'm' },
+  { id: 'cake',     page: 'food', kind: 'thing', cls: 'thing', kw: 'cake',      en: 'cake',      art: '',   hi: 'केक',      mr: 'केक',      mg: 'm', coco: ['cake'] },
+  { id: 'carrot',   page: 'food', kind: 'thing', cls: 'thing', kw: 'carrot',    en: 'carrot',    art: 'a',  hi: 'गाजर',     mr: 'गाजर',     mg: 'n', coco: ['carrot'] },
+  { id: 'sandwich', page: 'food', kind: 'thing', cls: 'thing', kw: 'sandwich',  en: 'sandwich',  art: 'a',  hi: 'सैंडविच',  mr: 'सँडविच',   mg: 'n', coco: ['sandwich'] },
+  { id: 'pizza',    page: 'food', kind: 'thing', cls: 'thing', kw: 'pizza',     en: 'pizza',     art: '',   hi: 'पिज़्ज़ा',   mr: 'पिझ्झा',    mg: 'm', coco: ['pizza'] },
+
+  // ---- Do: actions ----------------------------------------------------------------
+  { id: 'play',     page: 'do', kind: 'action', cls: 'action', kw: 'play',            en: 'play',            hi: 'खेलना',       mrWant: 'खेळायचं',        mrLike: 'खेळायला' },
+  { id: 'eat',      page: 'do', kind: 'action', cls: 'action', kw: 'eat',             en: 'eat',             hi: 'खाना',        mrWant: 'खायचं',          mrLike: 'खायला' },
+  { id: 'drink',    page: 'do', kind: 'action', cls: 'action', kw: 'drink',           en: 'drink',           hi: 'पीना',        mrWant: 'प्यायचं',         mrLike: 'प्यायला' },
+  { id: 'sleep',    page: 'do', kind: 'action', cls: 'action', kw: 'sleep',           en: 'sleep',           hi: 'सोना',        mrWant: 'झोपायचं',        mrLike: 'झोपायला' },
+  { id: 'outside',  page: 'do', kind: 'action', cls: 'action', kw: 'go out',          en: 'go outside',      hi: 'बाहर जाना',   mrWant: 'बाहेर जायचं',     mrLike: 'बाहेर जायला' },
+  { id: 'tv-watch', page: 'do', kind: 'action', cls: 'action', kw: 'watch television', en: 'watch TV',       hi: 'टीवी देखना',  mrWant: 'टीव्ही बघायचा',   mrLike: 'टीव्ही बघायला' },
+  { id: 'music',    page: 'do', kind: 'action', cls: 'action', kw: 'listen to music', en: 'listen to music', hi: 'गाना सुनना',  mrWant: 'गाणं ऐकायचं',     mrLike: 'गाणी ऐकायला' },
+  { id: 'read',     page: 'do', kind: 'action', cls: 'action', kw: 'read',            en: 'read a book',     hi: 'किताब पढ़ना',  mrWant: 'पुस्तक वाचायचं',   mrLike: 'पुस्तक वाचायला' },
+  { id: 'draw',     page: 'do', kind: 'action', cls: 'action', kw: 'draw',            en: 'draw',            hi: 'चित्र बनाना',  mrWant: 'चित्र काढायचं',    mrLike: 'चित्र काढायला' },
+  { id: 'bath',     page: 'do', kind: 'action', cls: 'action', kw: 'have a bath',     en: 'take a bath',     hi: 'नहाना',       mrWant: 'आंघोळ करायची',    mrLike: 'आंघोळ करायला' },
+  { id: 'home',     page: 'do', kind: 'action', cls: 'action', kw: 'go home',         en: 'go home',         hi: 'घर जाना',     mrWant: 'घरी जायचं',       mrLike: 'घरी जायला' },
+  { id: 'school',   page: 'do', kind: 'action', cls: 'action', kw: 'go to school',    en: 'go to school',    hi: 'स्कूल जाना',   mrWant: 'शाळेत जायचं',      mrLike: 'शाळेत जायला' },
+  { id: 'park',     page: 'do', kind: 'action', cls: 'action', kw: 'park',            en: 'go to the park',  hi: 'पार्क जाना',    mrWant: 'बागेत जायचं',      mrLike: 'बागेत जायला' },
+
+  // ---- People ---------------------------------------------------------------------
+  { id: 'mom',      page: 'people', kind: 'person', cls: 'people', kw: 'mother',      en: 'Mom',     art: '', hi: 'मम्मी',  mr: 'आई',    mg: 'f' },
+  { id: 'dad',      page: 'people', kind: 'person', cls: 'people', kw: 'father',      en: 'Dad',     art: '', hi: 'पापा',   mr: 'बाबा',   mg: 'pl', hpl: true },
+  { id: 'grandma',  page: 'people', kind: 'person', cls: 'people', kw: 'grandmother', en: 'Grandma', art: '', hi: 'दादी',   mr: 'आजी',   mg: 'f' },
+  { id: 'grandpa',  page: 'people', kind: 'person', cls: 'people', kw: 'grandfather', en: 'Grandpa', art: '', hi: 'दादाजी', mr: 'आजोबा', mg: 'pl', hpl: true },
+  { id: 'teacher',  page: 'people', kind: 'person', cls: 'people', kw: 'teacher',     en: 'Teacher', enSlot: 'my teacher', art: '', hi: 'टीचर',   mr: 'टीचर',   mg: 'pl', hpl: true },
+  { id: 'friend',   page: 'people', kind: 'person', cls: 'people', kw: 'friend',      en: 'Friend', enSlot: 'my friend', art: '', hi: 'दोस्त', mr: 'मित्र',  mg: 'm' },
+  { id: 'brother',  page: 'people', kind: 'person', cls: 'people', kw: 'brother',     en: 'Brother', enSlot: 'my brother', art: '', hi: 'भैया',   mr: 'दादा',   mg: 'm' },
+  { id: 'sister',   page: 'people', kind: 'person', cls: 'people', kw: 'sister',      en: 'Sister', enSlot: 'my sister', art: '', hi: 'दीदी',   mr: 'ताई',    mg: 'f' },
+  { id: 'hug',      page: 'people', kind: 'thing',  cls: 'thing',  kw: 'hug',         en: 'hug',     art: 'a', hi: 'झप्पी',  mr: 'मिठी',   mg: 'f' },
+
+  // ---- Feelings (statements) -----------------------------------------------------
+  { id: 'happy',    page: 'feel', kind: 'statement', cls: 'feeling', kw: 'happy',
+    en: 'Happy', hi: 'खुश', mr: 'खूश', say: { en: "I'm happy", hi: 'मैं खुश हूँ', mr: 'मी खूश आहे' } },
+  { id: 'sad',      page: 'feel', kind: 'statement', cls: 'feeling', kw: 'sad',
+    en: 'Sad', hi: 'उदास', mr: 'दुःखी', say: { en: "I'm sad", hi: 'मैं उदास हूँ', mr: 'मी दुःखी आहे' } },
+  { id: 'angry',    page: 'feel', kind: 'statement', cls: 'feeling', kw: 'angry',
+    en: 'Angry', hi: 'गुस्सा', mr: 'राग', say: { en: "I'm angry", hi: 'मुझे गुस्सा आ रहा है', mr: 'मला राग आला आहे' } },
+  { id: 'scared',   page: 'feel', kind: 'statement', cls: 'feeling', kw: 'scared',
+    en: 'Scared', hi: 'डर', mr: 'भीती', say: { en: "I'm scared", hi: 'मुझे डर लग रहा है', mr: 'मला भीती वाटत आहे' } },
+  { id: 'sleepy',   page: 'feel', kind: 'statement', cls: 'feeling', kw: 'sleepy',
+    en: 'Sleepy', hi: 'नींद', mr: 'झोप', say: { en: "I'm sleepy", hi: 'मुझे नींद आ रही है', mr: 'मला झोप येत आहे' } },
+  { id: 'sick',     page: 'feel', kind: 'statement', cls: 'feeling', kw: 'sick',
+    en: 'Sick', hi: 'बीमार', mr: 'आजारी', say: { en: "I don't feel well", hi: 'मेरी तबीयत ठीक नहीं है', mr: 'माझी तब्येत ठीक नाही' } },
+  { id: 'hungry',   page: 'feel', kind: 'statement', cls: 'feeling', kw: 'hungry',
+    en: 'Hungry', hi: 'भूख', mr: 'भूक', say: { en: "I'm hungry", hi: 'मुझे भूख लगी है', mr: 'मला भूक लागली आहे' } },
+  { id: 'thirsty',  page: 'feel', kind: 'statement', cls: 'feeling', kw: 'thirsty',
+    en: 'Thirsty', hi: 'प्यास', mr: 'तहान', say: { en: "I'm thirsty", hi: 'मुझे प्यास लगी है', mr: 'मला तहान लागली आहे' } },
+  { id: 'hurt',     page: 'feel', kind: 'statement', cls: 'feeling', kw: 'pain',
+    en: 'It hurts', hi: 'दर्द', mr: 'दुखतंय', say: { en: 'It hurts', hi: 'मुझे दर्द हो रहा है', mr: 'मला दुखत आहे' } },
+  { id: 'hot',      page: 'feel', kind: 'statement', cls: 'feeling', kw: 'hot',
+    en: 'Hot', hi: 'गर्मी', mr: 'गरम', say: { en: "I'm too hot", hi: 'मुझे गर्मी लग रही है', mr: 'मला गरम होत आहे' } },
+  { id: 'cold',     page: 'feel', kind: 'statement', cls: 'feeling', kw: 'cold',
+    en: 'Cold', hi: 'ठंड', mr: 'थंडी', say: { en: "I'm cold", hi: 'मुझे ठंड लग रही है', mr: 'मला थंडी वाजत आहे' } },
+
+  // ---- Body (fills "My … hurts") --------------------------------------------------
+  { id: 'head',     page: 'body', kind: 'body', cls: 'thing', kw: 'head',    en: 'head',    hi: 'सिर',  hg: 'm', mr: 'डोकं', mg: 'n' },
+  { id: 'tummy',    page: 'body', kind: 'body', cls: 'thing', kw: 'belly',   en: 'tummy',   hi: 'पेट',  hg: 'm', mr: 'पोट',  mg: 'n' },
+  { id: 'tooth',    page: 'body', kind: 'body', cls: 'thing', kw: 'tooth',   en: 'tooth',   hi: 'दाँत', hg: 'm', mr: 'दात',  mg: 'm' },
+  { id: 'ear',      page: 'body', kind: 'body', cls: 'thing', kw: 'ear',     en: 'ear',     hi: 'कान',  hg: 'm', mr: 'कान',  mg: 'm' },
+  { id: 'eye',      page: 'body', kind: 'body', cls: 'thing', kw: 'eye',     en: 'eye',     hi: 'आँख',  hg: 'f', mr: 'डोळा', mg: 'm' },
+  { id: 'throat',   page: 'body', kind: 'body', cls: 'thing', kw: 'throat',  en: 'throat',  hi: 'गला',  hiObl: 'गले', hg: 'm', mr: 'घसा', mg: 'm' },
+  { id: 'hand',     page: 'body', kind: 'body', cls: 'thing', kw: 'hand',    en: 'hand',    hi: 'हाथ',  hg: 'm', mr: 'हात',  mg: 'm' },
+  { id: 'leg',      page: 'body', kind: 'body', cls: 'thing', kw: 'leg',     en: 'leg',     hi: 'पैर',  hg: 'm', mr: 'पाय',  mg: 'm' },
+
+  // ---- Things (also what "Snap" can recognise on-device) --------------------------
+  { id: 'cup',      page: 'things', kind: 'thing', cls: 'thing', kw: 'cup',         en: 'cup',        art: 'a',  hi: 'कप',      mr: 'कप',      mg: 'm', coco: ['cup'] },
+  { id: 'glass',    page: 'things', kind: 'thing', cls: 'thing', kw: 'glass',       en: 'glass',      art: 'a',  hi: 'गिलास',   mr: 'ग्लास',    mg: 'm', coco: ['wine glass'] },
+  { id: 'bottle',   page: 'things', kind: 'thing', cls: 'thing', kw: 'bottle',      en: 'bottle',     art: 'a',  hi: 'बोतल',    mr: 'बाटली',   mg: 'f', coco: ['bottle'] },
+  { id: 'spoon',    page: 'things', kind: 'thing', cls: 'thing', kw: 'spoon',       en: 'spoon',      art: 'a',  hi: 'चम्मच',   mr: 'चमचा',    mg: 'm', coco: ['spoon', 'fork'] },
+  { id: 'bowl',     page: 'things', kind: 'thing', cls: 'thing', kw: 'bowl',        en: 'bowl',       art: 'a',  hi: 'कटोरी',   mr: 'वाटी',    mg: 'f', coco: ['bowl'] },
+  { id: 'chair',    page: 'things', kind: 'thing', cls: 'thing', kw: 'chair',       en: 'chair',      art: 'a',  hi: 'कुर्सी',   mr: 'खुर्ची',   mg: 'f', coco: ['chair', 'bench'] },
+  { id: 'sofa',     page: 'things', kind: 'thing', cls: 'thing', kw: 'sofa',        en: 'sofa',       art: 'a',  hi: 'सोफ़ा',    mr: 'सोफा',    mg: 'm', coco: ['couch'] },
+  { id: 'bed',      page: 'things', kind: 'thing', cls: 'thing', kw: 'bed',         en: 'bed',        art: 'a',  hi: 'बिस्तर',   mr: 'पलंग',    mg: 'm', coco: ['bed'] },
+  { id: 'table',    page: 'things', kind: 'thing', cls: 'thing', kw: 'table',       en: 'table',      art: 'a',  hi: 'मेज़',     mr: 'टेबल',    mg: 'n', coco: ['dining table'] },
+  { id: 'toilet',   page: 'things', kind: 'thing', cls: 'thing', kw: 'toilet',      en: 'toilet',     art: 'a',  hi: 'टॉयलेट',  mr: 'टॉयलेट',  mg: 'n', coco: ['toilet'] },
+  { id: 'tv',       page: 'things', kind: 'thing', cls: 'thing', kw: 'television',  en: 'TV',         art: 'the', hi: 'टीवी',    mr: 'टीव्ही',   mg: 'm', coco: ['tv'] },
+  { id: 'remote',   page: 'things', kind: 'thing', cls: 'thing', kw: 'remote control', en: 'remote',  art: 'the', hi: 'रिमोट',   mr: 'रिमोट',   mg: 'm', coco: ['remote'] },
+  { id: 'phone',    page: 'things', kind: 'thing', cls: 'thing', kw: 'mobile phone', en: 'phone',     art: 'the', hi: 'फ़ोन',     mr: 'फोन',     mg: 'm', coco: ['cell phone'] },
+  { id: 'book',     page: 'things', kind: 'thing', cls: 'thing', kw: 'book',        en: 'book',       art: 'a',  hi: 'किताब',   mr: 'पुस्तक',   mg: 'n', coco: ['book'] },
+  { id: 'ball',     page: 'things', kind: 'thing', cls: 'thing', kw: 'ball',        en: 'ball',       art: 'the', hi: 'गेंद',     mr: 'चेंडू',    mg: 'm', coco: ['sports ball'] },
+  { id: 'teddy',    page: 'things', kind: 'thing', cls: 'thing', kw: 'teddy bear',  en: 'teddy',      art: 'my', hi: 'टेडी',     mr: 'टेडी',    mg: 'm', coco: ['teddy bear'] },
+  { id: 'toothbrush', page: 'things', kind: 'thing', cls: 'thing', kw: 'toothbrush', en: 'toothbrush', art: 'my', hi: 'टूथब्रश', mr: 'टूथब्रश', mg: 'm', coco: ['toothbrush'] },
+  { id: 'bag',      page: 'things', kind: 'thing', cls: 'thing', kw: 'school bag',  en: 'bag',        art: 'my', hi: 'बस्ता',    mr: 'दप्तर',    mg: 'n', coco: ['backpack', 'handbag', 'suitcase'] },
+  { id: 'umbrella', page: 'things', kind: 'thing', cls: 'thing', kw: 'umbrella',    en: 'umbrella',   art: 'an', hi: 'छाता',     mr: 'छत्री',    mg: 'f', coco: ['umbrella'] },
+  { id: 'clock',    page: 'things', kind: 'thing', cls: 'thing', kw: 'clock',       en: 'clock',      art: 'a',  hi: 'घड़ी',     mr: 'घड्याळ',   mg: 'n', coco: ['clock'] },
+  { id: 'kite',     page: 'things', kind: 'thing', cls: 'thing', kw: 'kite',        en: 'kite',       art: 'a',  hi: 'पतंग',     mr: 'पतंग',     mg: 'm', coco: ['kite'] },
+  { id: 'plant',    page: 'things', kind: 'thing', cls: 'thing', kw: 'plant',       en: 'plant',      art: 'a',  hi: 'पौधा',     mr: 'रोप',      mg: 'n', coco: ['potted plant'] },
+  { id: 'bicycle',  page: 'things', kind: 'thing', cls: 'thing', kw: 'bicycle',     en: 'cycle',      art: 'a',  hi: 'साइकिल',   mr: 'सायकल',   mg: 'f', coco: ['bicycle'] },
+  { id: 'car',      page: 'things', kind: 'thing', cls: 'thing', kw: 'car',         en: 'car',        art: 'a',  hi: 'गाड़ी',     mr: 'गाडी',     mg: 'f', coco: ['car'] },
+  { id: 'bus',      page: 'things', kind: 'thing', cls: 'thing', kw: 'bus',         en: 'bus',        art: 'a',  hi: 'बस',       mr: 'बस',       mg: 'f', coco: ['bus'] },
+  { id: 'train',    page: 'things', kind: 'thing', cls: 'thing', kw: 'train',       en: 'train',      art: 'a',  hi: 'ट्रेन',     mr: 'ट्रेन',     mg: 'f', coco: ['train'] },
+  { id: 'bike',     page: 'things', kind: 'thing', cls: 'thing', kw: 'motorcycle',  en: 'bike',       art: 'a',  hi: 'बाइक',     mr: 'बाईक',     mg: 'f', coco: ['motorcycle'] },
+  { id: 'plane',    page: 'things', kind: 'thing', cls: 'thing', kw: 'plane',       en: 'aeroplane',  art: 'an', hi: 'हवाई जहाज़', mr: 'विमान',   mg: 'n', coco: ['airplane'] },
+  { id: 'dog',      page: 'things', kind: 'thing', cls: 'thing', kw: 'dog',         en: 'dog',        art: 'a',  hi: 'कुत्ता',    mr: 'कुत्रा',    mg: 'm', coco: ['dog'] },
+  { id: 'cat',      page: 'things', kind: 'thing', cls: 'thing', kw: 'cat',         en: 'cat',        art: 'a',  hi: 'बिल्ली',    mr: 'मांजर',    mg: 'n', coco: ['cat'] },
+  { id: 'bird',     page: 'things', kind: 'thing', cls: 'thing', kw: 'bird',        en: 'bird',       art: 'a',  hi: 'चिड़िया',   mr: 'पक्षी',    mg: 'm', coco: ['bird'] },
+  { id: 'cow',      page: 'things', kind: 'thing', cls: 'thing', kw: 'cow',         en: 'cow',        art: 'a',  hi: 'गाय',      mr: 'गाय',      mg: 'f', coco: ['cow'] },
+  { id: 'horse',    page: 'things', kind: 'thing', cls: 'thing', kw: 'horse',       en: 'horse',      art: 'a',  hi: 'घोड़ा',     mr: 'घोडा',     mg: 'm', coco: ['horse'] },
+  { id: 'elephant', page: 'things', kind: 'thing', cls: 'thing', kw: 'elephant',    en: 'elephant',   art: 'an', hi: 'हाथी',     mr: 'हत्ती',     mg: 'm', coco: ['elephant'] },
+];
