@@ -1,5 +1,5 @@
 // Kaho service worker: the board, pictures and voice work without internet.
-const VERSION = 'kaho-e26da7726d';
+const VERSION = 'kaho-4b4782495d';
 const SHELL = [
  "./",
  "index.html",
@@ -166,6 +166,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // The demo video on the about page streams in ranges, which a cache can't hold.
+  if (req.headers.has('range') || /\.(mp4|vtt)$/.test(url.pathname)) return;
   // Pages and the clip list: network first so updates arrive, cache when offline.
   if (req.mode === 'navigate' || url.pathname.endsWith('/assets/clips/index.json')) {
     e.respondWith(fresh(req).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('./'))));

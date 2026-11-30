@@ -2,7 +2,7 @@
 
 **Kaho** (कहो, Hindi for *say it*) is a free, offline picture-to-speech board (AAC, short for augmentative and alternative communication) for children who cannot speak. A child taps pictures and Kaho says whole, grammatically correct sentences in **Hindi, Marathi or English** in a natural child's voice. Kaho can also turn a photo of the child's own world into a board they can talk with.
 
-**Live app:** https://kaho-aac.vercel.app · **About and 2-minute demo video:** https://kaho-aac.vercel.app/about/
+**Live app:** https://kaho-aac.vercel.app · **2-minute demo video:** https://www.youtube.com/watch?v=hqX9NTryCZM · **About:** https://kaho-aac.vercel.app/about/
 
 ![Kaho in Marathi: "I want" + mango becomes मला आंबा हवा](docs/screen-board.png)
 
@@ -59,6 +59,19 @@ node tools/build-sw.mjs                             # refresh the offline file l
 ```
 
 Clips are spot-checked by round-tripping a random sample through Whisper speech recognition and comparing what it hears with the intended text (`tools/check_clips.py`, needs `faster-whisper`).
+
+### Rebuild the demo video
+
+The demo is the real app, driven by a script. `tools/video/stage.html` frames the app on a tablet and a phone; `record.py` taps through it with Playwright and records the screen; `build.py` mixes the narration with the exact clips the app played and writes the MP4 and captions.
+
+```bash
+python3 -m http.server 4173 &        # from the repo root
+cd tools/video
+./gen_narration.sh                  # narration lines in narration.json, rendered with VoiceStudio
+python3 record.py                   # frames/ and timeline.json
+python3 build.py                    # kaho-demo.mp4, .srt and .vtt (needs numpy and ffmpeg)
+./finalize.sh                       # web copy and poster for the about page, chapters for YouTube
+```
 
 ## Credits and licences
 

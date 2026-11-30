@@ -1,0 +1,13 @@
+# Outputs of the video pipeline (regenerate with the steps in README.md).
+frames/
+cand/
+*.wav
+*.hdr
+*.log
+*.mp4
+*.srt
+*.vtt
+frames.txt
+timeline.json
+chapters.json
+youtube-final.md

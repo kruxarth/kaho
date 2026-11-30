@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaho demo stage</title>
+<link rel="stylesheet" href="/styles/fonts.css">
+<style>
+  :root {
+    --bg: #F6F1E9; --ink: #1C1A17; --ink-2: #5E574C; --ink-3: #8C8478; --accent: #0F6E5A;
+    --mark: #F4B400; --mark-soft: #FFE7A3; --line: rgba(28, 26, 23, .08);
+    --m-bg: #DDF0EA; --m-ink: #0F6E5A; --f-bg: #FCE3D2; --f-ink: #B0481A; --n-bg: #FFF1C2; --n-ink: #8A6400;
+    --ease: cubic-bezier(.2, .8, .3, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  body { position: relative; background: var(--bg); color: var(--ink); font-family: 'Mukta', sans-serif; }
+  .ground { position: absolute; inset: 0; background:
+    radial-gradient(1100px 760px at 32% 48%, #FCFAF5 0%, rgba(252, 250, 245, 0) 70%),
+    radial-gradient(900px 700px at 88% 78%, #EEE4D3 0%, rgba(238, 228, 211, 0) 70%); }
+
+  .layer { position: absolute; inset: 0; transition: opacity .7s ease, transform .8s var(--ease); }
+  .layer.off { opacity: 0; pointer-events: none; }
+
+  /* ------------------------------------------------ tablet */
+  .device { position: absolute; left: 72px; top: 124px; padding: 16px; background: #1E1C19; border-radius: 42px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 60px 100px -50px rgba(60, 40, 10, .6), 0 20px 40px -22px rgba(60, 40, 10, .4);
+    transition: opacity .7s ease, transform .8s var(--ease); transform-origin: 50% 50%; }
+  .device.off { opacity: 0; transform: scale(.96); pointer-events: none; }
+  .screen { width: 1120px; height: 800px; border-radius: 27px; overflow: hidden; background: var(--bg); position: relative; }
+  .screen iframe, .phone-screen iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  /* ------------------------------------------------ phone */
+  .phone { position: absolute; left: 439px; top: 96px; padding: 14px; background: #1E1C19; border-radius: 58px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 60px 100px -50px rgba(60, 40, 10, .6), 0 20px 40px -22px rgba(60, 40, 10, .4);
+    transition: opacity .7s ease, transform .8s var(--ease); }
+  .phone.off { opacity: 0; transform: scale(1.04) translateY(10px); pointer-events: none; }
+  .phone-screen { width: 390px; height: 860px; border-radius: 44px; overflow: hidden; background: var(--bg); display: grid; grid-template-rows: 44px 1fr; }
+  .status { display: flex; align-items: center; justify-content: space-between; padding: 6px 26px 0 30px; font: 700 15px/1 'Mukta'; color: var(--ink); background: var(--bg); }
+  .status .air { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: #fff; padding: 5px 10px 4px 8px; border-radius: 999px; font-size: 13px; }
+  .status .air svg { width: 15px; height: 15px; }
+
+  /* ------------------------------------------------ panel */
+  .panel { position: absolute; left: 1300px; width: 556px; top: 0; bottom: 0; }
+  .pc { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 26px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .6s var(--ease); }
+  .pc.in { opacity: 1; transform: none; }
+  .pc.out { opacity: 0; transform: translateY(-12px); }
+  .kicker { display: flex; align-items: center; gap: 12px; font: 700 19px/1 'Mukta'; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .kicker i { font-style: normal; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: 800 17px/1 'Baloo 2'; letter-spacing: 0; padding-top: 2px; }
+  .title { margin: 0; font: 800 58px/1.02 'Baloo 2'; letter-spacing: -.025em; }
+  .title em { font-style: normal; background: linear-gradient(transparent 62%, var(--mark-soft) 62%); }
+  .lede { margin: 0; font-size: 25px; line-height: 1.38; color: var(--ink-2); }
+
+  .said { display: grid; gap: 4px; background: #fff; border-radius: 26px; padding: 22px 28px 20px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 26px 50px -32px rgba(60, 40, 10, .55); position: relative; }
+  .said[hidden] { display: none; }
+  .said .lbl { font: 700 15px/1 'Mukta'; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); display: flex; align-items: center; gap: 10px; }
+  .said .s { font: 700 50px/1.12 'Baloo 2'; letter-spacing: -.01em; margin-top: 8px; }
+  .said .g { font: 500 23px/1.3 'Mukta'; color: var(--ink-2); }
+  .said.pop { animation: pop .5s var(--ease); }
+  @keyframes pop { 0% { transform: scale(.96); } 60% { transform: scale(1.015); } 100% { transform: none; } }
+  .wave { display: inline-flex; gap: 3px; align-items: center; height: 16px; }
+  .wave b { width: 4px; height: 6px; border-radius: 2px; background: var(--accent); }
+  .said.talking .wave b { animation: wv .7s ease-in-out infinite; }
+  .said.talking .wave b:nth-child(2) { animation-delay: .12s; }
+  .said.talking .wave b:nth-child(3) { animation-delay: .24s; }
+  .said.talking .wave b:nth-child(4) { animation-delay: .36s; }
+  @keyframes wv { 0%, 100% { height: 5px; } 50% { height: 16px; } }
+
+  .notes { display: grid; gap: 12px; }
+  .note { display: flex; align-items: center; gap: 12px; font-size: 22px; color: var(--ink-2); opacity: 0; transform: translateX(-10px); transition: opacity .45s ease, transform .5s var(--ease); }
+  .note.in { opacity: 1; transform: none; }
+  .note b { font: 700 28px/1 'Baloo 2'; padding: 9px 14px 6px; border-radius: 14px; }
+  .note b.m { background: var(--m-bg); color: var(--m-ink); }
+  .note b.f { background: var(--f-bg); color: var(--f-ink); }
+  .note b.n { background: var(--n-bg); color: var(--n-ink); }
+  .note .arr { font: 700 26px/1 'Mukta'; color: var(--ink-3); }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pills span { font: 600 22px/1 'Mukta'; padding: 13px 18px 11px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--line), 0 10px 24px -18px rgba(60, 40, 10, .5);
+    opacity: 0; transform: translateY(8px); transition: opacity .45s ease, transform .5s var(--ease); }
+  .pills span.in { opacity: 1; transform: none; }
+  .pills span em { font-style: normal; color: var(--accent); font-weight: 800; }
+
+  .switch { display: flex; align-items: center; gap: 22px; }
+  .switch .btn { width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #FFD24D, #F4B400 60%, #D99A00);
+    box-shadow: 0 10px 0 #B98200, 0 24px 34px -14px rgba(60, 40, 10, .55); transition: transform .12s ease, box-shadow .12s ease; position: relative; }
+  .switch .btn::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; border: 4px solid var(--mark); opacity: 0; }
+  .switch .btn.press { transform: translateY(8px); box-shadow: 0 2px 0 #B98200, 0 10px 18px -10px rgba(60, 40, 10, .55); }
+  .switch .btn.press::after { animation: ring .6s ease-out; }
+  @keyframes ring { from { opacity: .9; transform: scale(.9); } to { opacity: 0; transform: scale(1.35); } }
+  .switch p { margin: 0; font-size: 22px; line-height: 1.35; color: var(--ink-2); }
+  .switch p b { color: var(--ink); }
+
+  /* ------------------------------------------------ touch */
+  .touch { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; pointer-events: none; z-index: 50;
+    background: rgba(28, 26, 23, .2); border: 3px solid rgba(255, 255, 255, .95); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); opacity: 0; }
+  .touch.down { animation: tdown .16s ease-out forwards; }
+  .touch.up { animation: tup .55s ease-out forwards; }
+  @keyframes tdown { from { transform: scale(1.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes tup { from { transform: scale(1); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+
+  /* ------------------------------------------------ title card */
+  .t-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1300px; display: grid; gap: 46px; }
+  .t-brand { display: flex; align-items: center; gap: 16px; }
+  .t-brand svg { width: 66px; height: 66px; }
+  .t-brand b { font: 800 54px/1 'Baloo 2'; letter-spacing: -.02em; }
+  .t-wrap h1 { margin: 0; font: 800 80px/1.02 'Baloo 2'; letter-spacing: -.025em; max-width: 1180px; }
+  .t-wrap h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--mark-soft) 62%); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .stat { background: #fff; border-radius: 28px; padding: 28px 30px 26px; box-shadow: 0 1px 0 rgba(0, 0, 0, .05), 0 20px 44px -28px rgba(0, 0, 0, .45);
+    opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .7s var(--ease); }
+  .stat.in { opacity: 1; transform: none; }
+  .stat .n { font: 800 60px/1 'Baloo 2'; letter-spacing: -.02em; color: var(--accent); }
+  .stat .t { margin-top: 10px; font-size: 25px; line-height: 1.25; color: var(--ink-2); }
+  .stat .s { margin-top: 12px; font-size: 17px; color: var(--ink-3); }
+  .rise { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .8s var(--ease); }
+  .go .rise { opacity: 1; transform: none; }
+  .go .rise.d1 { transition-delay: .25s; }
+
+  /* ------------------------------------------------ end card */
+  #end { background: var(--accent); color: #fff; }
+  .e-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; display: grid; justify-items: center; gap: 24px; width: 1400px; }
+  .e-wrap svg { width: 124px; height: 124px; }
+  .e-wrap h1 { margin: 0; font: 800 128px/.95 'Baloo 2'; letter-spacing: -.03em; }
+  .e-say { font: 700 48px/1.1 'Baloo 2'; }
+  .e-say span { color: var(--mark); }
+  .e-tags { display: flex; gap: 12px; }
+  .e-tags b { font: 600 23px/1 'Mukta'; background: rgba(255, 255, 255, .14); padding: 13px 19px 11px; border-radius: 999px; }
+  .e-url { font: 700 32px/1 'Baloo 2'; margin-top: 16px; }
+  .e-url small { display: block; margin-top: 12px; font: 500 23px/1 'Mukta'; opacity: .82; }
+  #end .rise.d2 { transition-delay: .5s; }
+  #end .rise.d3 { transition-delay: .8s; }
+  #end .rise.d4 { transition-delay: 1.1s; }
+</style>
+</head>
+<body>
+  <div class="ground"></div>
+
+  <!-- App on a tablet, explanation on the right -->
+  <div class="layer" id="appLayer">
+    <div class="device" id="tablet"><div class="screen"><iframe id="app" title="Kaho on a tablet"></iframe></div></div>
+    <div class="phone off" id="phone">
+      <div class="phone-screen">
+        <div class="status"><b>9:41</b><span class="air"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-1.8l-7.6-4.8V4.3a1.4 1.4 0 0 0-2.8 0v4.6L3 13.7v1.8l7.6-2.4v4.6L8.8 19v1.5l3.2-.9 3.2.9V19l-1.8-1.3v-4.6Z" fill="currentColor"/></svg>Airplane mode</span></div>
+        <iframe id="app2" title="Kaho on a phone"></iframe>
+      </div>
+    </div>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <!-- Title card -->
+  <div class="layer off" id="title">
+    <div class="t-wrap">
+      <div class="t-brand rise">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5c10.5 0 19 7.6 19 17s-8.5 17-19 17c-2 0-3.9-.3-5.7-.8L9 43l2.4-8.1C7.4 31.8 5 27.1 5 22 5 12.6 13.5 5 24 5Z" fill="#0F6E5A"/><circle cx="16.5" cy="22" r="3" fill="#fff"/><circle cx="24" cy="22" r="3" fill="#fff"/><circle cx="31.5" cy="22" r="3" fill="#fff"/></svg>
+        <b>kaho</b>
+      </div>
+      <h1 class="rise d1">A voice for every child, in the language <em>they hear at home.</em></h1>
+      <div class="stats">
+        <div class="stat" id="s1"><div class="n">2 million</div><div class="t">people in India live with a speech disability</div><div class="s">Census of India, 2011</div></div>
+        <div class="stat" id="s2"><div class="n">₹20,000+</div><div class="t">for one of the best-known AAC apps</div><div class="s">Proloquo2Go, $249.99 on the App Store</div></div>
+        <div class="stat" id="s3"><div class="n">English</div><div class="t">is the language most AAC apps are built for</div><div class="s">Not Hindi. Not Marathi.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- End card -->
+  <div class="layer off" id="end">
+    <div class="e-wrap">
+      <svg class="rise" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5c10.5 0 19 7.6 19 17s-8.5 17-19 17c-2 0-3.9-.3-5.7-.8L9 43l2.4-8.1C7.4 31.8 5 27.1 5 22 5 12.6 13.5 5 24 5Z" fill="#fff"/><circle cx="16.5" cy="22" r="3" fill="#F4B400"/><circle cx="24" cy="22" r="3" fill="#0F6E5A"/><circle cx="31.5" cy="22" r="3" fill="#E8742A"/></svg>
+      <h1 class="rise d1">kaho</h1>
+      <div class="e-say rise d2">Say it your way. <span lang="hi">कहो</span> · <span lang="mr">बोला</span></div>
+      <div class="e-tags rise d3"><b>Free</b><b>Works offline</b><b>हिंदी · मराठी · English</b><b>Switch scanning</b><b>Open source</b></div>
+      <div class="e-url rise d4">kaho-aac.vercel.app<small>Free and open source</small></div>
+    </div>
+  </div>
+
+  <div class="touch" id="touch"></div>
+
+<script>
+  // Settings the demo board starts with (same origin as the app, so shared).
+  localStorage.setItem('kaho:v1', JSON.stringify({ seenWelcome: true, scanSpeed: 1.2 }));
+
+  const $ = (s) => document.querySelector(s);
+  const now = () => performance.timeOrigin + performance.now();
+  window.stageLog = [];
+  const mark = (type, data = {}) => { stageLog.push({ type, t: now(), ...data }); };
+
+  function hook(iframe, name) {
+    return new Promise((res) => {
+      iframe.addEventListener('load', () => {
+        const w = iframe.contentWindow;
+        w.addEventListener('kaho:speak', (e) => {
+          stageLog.push({ type: 'speak', app: name, t: w.performance.timeOrigin + e.detail.at, lang: e.detail.lang, clips: e.detail.clips });
+          const said = document.querySelector('.pc.in .said');
+          if (said) { said.classList.add('talking'); clearTimeout(said._t); said._t = setTimeout(() => said.classList.remove('talking'), 1800); }
+        });
+        res();
+      }, { once: true });
+    });
+  }
+  const ready = Promise.all([hook($('#app'), 'tablet'), hook($('#app2'), 'phone')]);
+  $('#app').src = '/?demo&lang=en&page=talk';
+  $('#app2').src = '/?demo&lang=mr&page=talk';
+
+  let pc = null;
+  window.stage = {
+    ready,
+    mark,
+    now,
+    show(id) { document.querySelectorAll('.layer').forEach((l) => l.classList.toggle('off', l.id !== id)); const l = $('#' + id); requestAnimationFrame(() => l.classList.add('go')); mark('show', { id }); },
+    stat(i) { $('#s' + i).classList.add('in'); },
+    device(which) { $('#tablet').classList.toggle('off', which !== 'tablet'); $('#phone').classList.toggle('off', which !== 'phone'); },
+    panel(html) {
+      const old = pc;
+      if (old) { old.classList.remove('in'); old.classList.add('out'); setTimeout(() => old.remove(), 600); }
+      pc = document.createElement('div');
+      pc.className = 'pc';
+      pc.innerHTML = html;
+      $('#panel').appendChild(pc);
+      const el = pc;
+      setTimeout(() => el.classList.add('in'), old ? 220 : 30);
+    },
+    said(s, g, lang) {
+      const el = pc?.querySelector('.said');
+      if (!el) return;
+      el.hidden = false;
+      el.querySelector('.s').textContent = s;
+      el.querySelector('.s').lang = lang || 'en';
+      el.querySelector('.g').textContent = g || '';
+      el.querySelector('.g').hidden = !g;
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    },
+    reveal(sel) { pc?.querySelectorAll(sel).forEach((n) => n.classList.add('in')); },
+    press() { const b = pc?.querySelector('.switch .btn'); if (!b) return; b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 260); },
+    touchDown(x, y) { const t = $('#touch'); t.style.left = x + 'px'; t.style.top = y + 'px'; t.className = 'touch'; void t.offsetWidth; t.className = 'touch down'; },
+    touchUp() { const t = $('#touch'); t.className = 'touch down up'; },
+  };
+</script>
+</body>
+</html>
