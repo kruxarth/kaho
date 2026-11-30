@@ -2,7 +2,7 @@
 
 **Kaho** (कहो, Hindi for *say it*) is a free, offline picture-to-speech board (AAC, short for augmentative and alternative communication) for children who cannot speak. A child taps pictures and Kaho says whole, grammatically correct sentences in **Hindi, Marathi or English** in a natural child's voice. Kaho can also turn a photo of the child's own world into a board they can talk with.
 
-**Live app:** https://kaho-aac.vercel.app · **Demo video:** _(link on the Devpost page)_
+**Live app:** https://kaho-aac.vercel.app · **About and 2-minute demo video:** https://kaho-aac.vercel.app/about/
 
 ![Kaho in Marathi: "I want" + mango becomes मला आंबा हवा](docs/screen-board.png)
 
@@ -58,11 +58,11 @@ python3 tools/gen_clips.py                          # renders, trims, normalises
 node tools/build-sw.mjs                             # refresh the offline file list
 ```
 
-Clips were spot-checked by round-tripping them through Whisper speech recognition (`tools/check_clips.py`).
+Clips are spot-checked by round-tripping a random sample through Whisper speech recognition and comparing what it hears with the intended text (`tools/check_clips.py`, needs `faster-whisper`).
 
 ## Credits and licences
 
-- Code: MIT.
+- Code: MIT (see `LICENSE`).
 - Pictograms: Sergio Palao for [ARASAAC](https://arasaac.org), Government of Aragón, CC BY-NC-SA 4.0.
 - Object detection: [TensorFlow.js](https://www.tensorflow.org/js) and the COCO-SSD model, Apache 2.0.
 - Fonts: Baloo 2 (Ek Type) and Mukta (Ek Type), SIL Open Font License.

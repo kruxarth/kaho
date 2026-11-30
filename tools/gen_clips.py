@@ -15,6 +15,9 @@ MAX_TIER = int(os.environ.get("MAX_TIER", "3"))
 manifest = json.loads((ROOT / "raw/manifest.json").read_text())
 manifest = [m for m in manifest if m["tier"] <= MAX_TIER]
 manifest.sort(key=lambda m: m["tier"])
+ONLY = set(filter(None, os.environ.get("ONLY", "").split(",")))  # optional: just these clip ids
+if ONLY:
+    manifest = [m for m in manifest if m["id"] in ONLY]
 
 
 def sh(args, **kw):

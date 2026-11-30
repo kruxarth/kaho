@@ -159,7 +159,10 @@ function renderStrip() {
     strip.innerHTML = `<span class="bar-hint">${esc(t('hint'))}</span>`;
   } else {
     strip.innerHTML = msg.map(chipHTML).join('');
-    strip.scrollLeft = strip.scrollWidth;
+    // Show the newest chip; if it is wider than the bar (long sentence on a phone), show its start.
+    const last = strip.lastElementChild;
+    if (last.offsetWidth > strip.clientWidth) strip.scrollLeft += last.getBoundingClientRect().left - strip.getBoundingClientRect().left - 4;
+    else strip.scrollLeft = strip.scrollWidth;
   }
   btnSpeak.disabled = !msg.length;
 }

@@ -118,6 +118,8 @@ export async function speak(utts, lang, { voice = 'kaho', gap = 0.32 } = {}) {
         if (ctx.state === 'suspended') await ctx.resume();
         let t = ctx.currentTime + 0.03;
         let last = null;
+        // Lets the demo recorder (and screen readers' logs) know exactly what is being said.
+        window.dispatchEvent(new CustomEvent('kaho:speak', { detail: { lang, clips: plans.map((pl) => pl.map((x) => clipId(lang, x))), at: performance.now() + 30 } }));
         bufs.forEach((seq, i) => {
           seq.forEach((buf, j) => {
             const src = ctx.createBufferSource();
