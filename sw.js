@@ -1,5 +1,5 @@
 // Kaho service worker: the board, pictures and voice work without internet.
-const VERSION = 'kaho-4b4782495d';
+const VERSION = 'kaho-4f82aed18b';
 const SHELL = [
  "./",
  "index.html",

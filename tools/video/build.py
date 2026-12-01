@@ -104,6 +104,9 @@ subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', 'video.mp4', '-i', 'mix.wav
 def stamp(s):
     h, s = divmod(s, 3600); m, s = divmod(s, 60)
     return f'{int(h):02d}:{int(m):02d}:{s:06.3f}'.replace('.', ',')
+def caption(t):
+    # The narration spells acronyms out for the voice ("A A C"); captions show them as written.
+    return re.sub(r'\b[A-Z](?: [A-Z]\b)+', lambda m: m.group(0).replace(' ', ''), t)
 srt, n = [], 1
 for a, b, text in cues:
     parts = [p.strip() for p in re.split(r'(?<=[.?!])\s+', text) if p.strip()]
@@ -111,7 +114,7 @@ for a, b, text in cues:
     x = a
     for p in parts:
         y = x + (b - a) * len(p) / total
-        srt.append(f'{n}\n{stamp(x)} --> {stamp(y)}\n{p}\n')
+        srt.append(f'{n}\n{stamp(x)} --> {stamp(y)}\n{caption(p)}\n')
         n += 1
         x = y
 open(OUT.replace('.mp4', '.srt'), 'w').write('\n'.join(srt))
